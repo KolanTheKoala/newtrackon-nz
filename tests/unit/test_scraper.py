@@ -1538,7 +1538,7 @@ class TestGetServerIP:
         result = get_server_ip("4")
 
         assert result == "93.184.216.34"
-        mock_check_output.assert_called_with(["curl", "-s", "-4", "https://icanhazip.com/"])
+        mock_check_output.assert_called_with(["curl", "-s", "-m", "15", "-4", "https://icanhazip.com/"])
 
     @patch("subprocess.check_output")
     def test_get_server_ip_v6(self, mock_check_output: MagicMock) -> None:
@@ -1548,7 +1548,7 @@ class TestGetServerIP:
         result = get_server_ip("6")
 
         assert result == "2001:db8::1"
-        mock_check_output.assert_called_with(["curl", "-s", "-6", "https://icanhazip.com/"])
+        mock_check_output.assert_called_with(["curl", "-s", "-m", "15", "-6", "https://icanhazip.com/"])
 
 
 class TestGlobalConstants:

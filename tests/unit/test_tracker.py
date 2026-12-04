@@ -1025,6 +1025,22 @@ class TestIpApi:
 
             assert result == "United States\nus\nExample ISP"
 
+    def test_ip_api_has_a_timeout(self) -> None:
+        """The request is bounded: a server that accepts and never answers must not block the check loop."""
+        mock_response = MagicMock()
+        mock_response.read = MagicMock(return_value=b"New Zealand\nnz\nExample ISP")
+
+        with patch("urllib.request.urlopen", return_value=mock_response) as m, patch("time.sleep"):
+            Tracker.ip_api("93.184.216.34")
+
+        timeout = m.call_args.kwargs.get("timeout")
+        assert timeout is not None and 0 < timeout <= 30
+
+    def test_ip_api_timeout_is_error(self) -> None:
+        """A timed-out query ends as "Error", like any other network failure."""
+        with patch("urllib.request.urlopen", side_effect=TimeoutError("timed out")):
+            assert Tracker.ip_api("93.184.216.34") == "Error"
+
     def test_ip_api_network_error(self) -> None:
         """Test IP API query with network error."""
         with patch("urllib.request.urlopen", side_effect=OSError("Network error")):

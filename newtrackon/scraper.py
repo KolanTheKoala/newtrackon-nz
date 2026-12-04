@@ -1013,7 +1013,8 @@ def udp_get_transaction_id() -> int:
 
 
 def get_server_ip(ip_version: str) -> str:
-    return subprocess.check_output(["curl", "-s", "-" + ip_version, "https://icanhazip.com/"]).decode("utf-8").strip()
+    # -m bounds the whole transfer: without it a stalled answer would hold the start-up forever
+    return subprocess.check_output(["curl", "-s", "-m", "15", "-" + ip_version, "https://icanhazip.com/"]).decode("utf-8").strip()
 
 
 def memory_limited_get(url: str) -> tuple[requests.Response, bytes]:

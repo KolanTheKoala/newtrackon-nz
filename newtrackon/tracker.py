@@ -18,6 +18,7 @@ from newtrackon.utils import format_time
 logger = getLogger("newtrackon")
 
 HISTORIC_SLOTS = 1440  # historic keeps one up/down value per 30-minute slot: 30 days
+IP_API_TIMEOUT = 10  # s for an ip-api.com lookup (see Tracker.ip_api)
 
 max_downtime: int = 47304000  # 1.5 years
 IP_HISTORY_WINDOW: int = 48 * 3600  # 48 hours in seconds
@@ -744,8 +745,11 @@ class Tracker:
 
     @staticmethod
     def ip_api(ip: str) -> str:
+        # The timeout matters: without one, an ip-api.com connection that was accepted but never answered blocked the
+        # check loop for 11 days (2026-11-23 to 2026-12-04). A timeout is an OSError, so it ends as "Error".
         try:
-            response = cast(HTTPResponse, request.urlopen("http://ip-api.com/line/" + ip + "?fields=country,countryCode,isp"))
+            response = cast(HTTPResponse, request.urlopen("http://ip-api.com/line/" + ip + "?fields=country,countryCode,isp",
+                                                          timeout=IP_API_TIMEOUT))
             tracker_info = response.read().decode("utf-8")
             sleep(1.35)  # Respect the queries per minute limit of IP-API
         except OSError:
